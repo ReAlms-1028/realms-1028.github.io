@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教室生存：留堂倒计时</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ 开始页 ============ -->
+    <section id="screen-start" class="screen active">
+      <div class="start-wrap">
+        <div class="start-copy">
+          <div class="badge">校园生活 · 轻策略 · V1.0</div>
+          <h1 class="logo">教室<em>生存</em></h1>
+          <p class="logo-sub">留堂倒计时</p>
+          <p class="start-lead">一周五天，九节课随机排满：生物 3 · 英语 4 · 音乐 2。<br>五位同学轮番整活，冯老师、黄老师、音乐老师轮番上阵——<br>你，能平安撑到周五放学吗？</p>
+          <div class="name-box">
+            <label for="name-input">先报上名来，黄老师记名字可不看脸：</label>
+            <div class="name-row">
+              <input id="name-input" type="text" maxlength="8" placeholder="你的名字（最多 8 字）" autocomplete="off" spellcheck="false">
+              <button id="btn-start" class="btn primary big">开始上课 ▶</button>
+            </div>
+          </div>
+          <div class="start-links">
+            <button id="btn-compendium" class="btn ghost">👥 角色图鉴</button>
+            <button id="btn-help" class="btn ghost">📖 玩法说明</button>
+          </div>
+          <p class="start-tip">提示：纯点击游玩 · 无需联网 · 本地运行 · 进度不存档</p>
+        </div>
+        <div class="start-art" aria-hidden="true">
+          <div class="bubble b1">今天纪律扣两分，明天留堂。</div>
+          <div class="bubble b2">兄弟，借点沐浴露？</div>
+          <div class="bubble b3">再抽一发，就一发！</div>
+          <div class="bubble b4">看到没有，vibe coding！</div>
+          <div class="blackboard">
+            <div class="bb-top">ENGLISH · DAY 1</div>
+            <div class="bb-word">Unit 3</div>
+            <div class="bb-line">Present Perfect</div>
+            <div class="bb-line">have / has + done</div>
+            <div class="bb-wave">～～～～～～</div>
+            <div class="bb-note">距下课还有 90 秒</div>
+          </div>
+          <div class="cast-dock">
+            <div class="cast-hint">👥 主要人物 · 点一点看简介与图鉴</div>
+            <div class="desk-row" id="start-cast" aria-label="主要人物概览"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 游戏页 ============ -->
+    <section id="screen-game" class="screen">
+      <div class="game-shell">
+        <header class="hud">
+          <div class="hud-top">
+            <div class="hud-left">
+              <div class="hud-day"><span id="hud-day">第 1 天</span><span class="hud-sep">/</span><span id="hud-period">第 1 节 · 英语课</span></div>
+              <div id="hud-buffs" class="buff-row"></div>
+              <div id="hud-bombs" class="bomb-row"></div>
+            </div>
+
+            <div class="timer" id="timer" aria-label="行动倒计时">
+              <svg viewBox="0 0 120 120" width="86" height="86">
+                <circle cx="60" cy="60" r="50" class="timer-bg"></circle>
+                <circle cx="60" cy="60" r="50" class="timer-fg" id="timer-ring"></circle>
+              </svg>
+              <div class="timer-text"><b id="timer-num">15</b><span>秒</span></div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="main-stats">
+              <div class="stat">
+                <div class="stat-head"><span>😵 专注</span><b id="val-focus">70</b></div>
+                <div class="meter focus-meter"><i id="bar-focus" class="fill focus"></i></div>
+              </div>
+              <div class="stat stat-disc">
+                <div class="stat-head"><span>👩‍🏫 班级纪律 <small>满 80 留堂</small></span><b><span id="val-disc">20</span><small>/100</small></b></div>
+                <div class="meter disc"><i id="bar-disc" class="fill disc"></i><div class="threshold" title="纪律达到 80，次日留堂"></div></div>
+                <div class="stat-foot"><span id="disc-alert" class="disc-alert">✅ 纪律在线内</span><span id="val-warnings" class="tiny">被点名 0 次</span></div>
+              </div>
+              <div class="quick-stats">
+                <div class="quick-stat"><span>📋 学力</span><b id="val-study">0</b></div>
+                <div class="quick-stat"><span>💰 零花钱</span><b id="val-money">30</b></div>
+              </div>
+            </div>
+            <button type="button" class="aff-overview-btn" id="btn-aff-overview">
+              <span>❤️ 好感总览</span>
+      <span class="aff-ov-side">5 位同学 <b>点击查看 ›</b></span>
+            </button>
+          </div>
+        </header>
+
+        <main class="stage">
+          <!-- 左：教室 -->
+          <section class="classroom" id="classroom" aria-label="教室场景">
+            <div class="board">
+              <div class="board-title"><span id="board-title">ENGLISH</span> · <span id="board-day">DAY 1</span></div>
+              <div class="board-main" id="board-text">Present Perfect</div>
+              <div class="board-sub" id="board-sub">have / has + done</div>
+              <div class="board-doodle" id="board-doodle">✎ 黄老师正在写板书…</div>
+            </div>
+
+            <div class="teacher-area">
+              <div class="teacher-bubble" id="teacher-bubble">翻开课本第 42 页。</div>
+              <div class="teacher" id="teacher-figure">
+                <div class="teacher-head">👩‍🏫</div>
+                <div class="teacher-tag"><span id="teacher-name">黄老师</span> <small id="teacher-state">巡视中</small></div>
+              </div>
+              
+            </div>
+
+            <div class="students">
+              <div class="student" data-who="zhang" id="stu-zhang">
+                <div class="bubble" id="bubble-zhang">沐浴露？那是什么？</div>
+                <div class="stu-avatar zhang">🐻<span class="stu-badge" id="score-zhang">20</span></div>
+                <div class="stu-name">张哥 <small>宿舍邋遢大王</small></div>
+              </div>
+              <div class="student" data-who="chen" id="stu-chen">
+                <div class="bubble" id="bubble-chen">vibe coding 一下。</div>
+                <div class="stu-avatar chen">💻<span class="stu-badge" id="score-chen">20</span></div>
+                <div class="stu-name">陈弘政 <small>电脑嘉豪</small></div>
+              </div>
+              <div class="student" data-who="ai" id="stu-ai">
+                <div class="bubble" id="bubble-ai">就抽一发……</div>
+                <div class="stu-avatar ai">🎮<span class="stu-badge" id="score-ai">20</span></div>
+                <div class="stu-name">艾斯贼 <small>米哈游孝子</small></div>
+              </div>
+              <div class="student" data-who="yiteng" id="stu-yiteng">
+                <div class="bubble" id="bubble-yiteng">别看我，看小说。</div>
+                <div class="stu-avatar yiteng">🩲<span class="stu-badge" id="score-yiteng">20</span></div>
+                <div class="stu-name">张艺腾 <small>蓝色内裤小说家</small></div>
+              </div>
+              <div class="student" data-who="jiaxin" id="stu-jiaxin">
+                <div class="bubble" id="bubble-jiaxin">交作业啦——！</div>
+                <div class="stu-avatar jiaxin">📢<span class="stu-badge" id="score-jiaxin">20</span></div>
+                <div class="stu-name">嘉欣 <small>英语兼生物课代表</small></div>
+              </div>
+              <div class="student me" data-who="player" id="stu-player">
+                <div class="bubble" id="bubble-player">稳住，能赢。</div>
+                <div class="stu-avatar player">🧑‍🎓</div>
+                <div class="stu-name"><span id="name-player">你</span> <small>今天的主角</small></div>
+              </div>
+            </div>
+
+            <div class="scene-banner" id="scene-banner" hidden>准备上课……</div>
+            <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          </section>
+
+          <!-- 右：面板 -->
+          <section class="panel">
+            <div class="turn-bar">
+              <span class="turn-dot" id="turn-dot"></span>
+              <span id="turn-title">上课前的教室</span>
+              <span class="turn-step" id="turn-step">0 / 5</span>
+            </div>
+
+            <div id="event-panel" class="event-panel hidden">
+              <div class="event-head">
+                <span class="event-icon" id="event-icon">💻</span>
+                <div>
+                  <div class="event-owner" id="event-owner">陈弘政 · 电脑嘉豪</div>
+                  <h2 class="event-title" id="event-title">大屏 vibe coding</h2>
+                </div>
+              </div>
+              <p class="event-desc" id="event-desc"></p>
+              <div class="choices" id="event-choices"></div>
+            </div>
+
+            <!-- 音乐课拖堂：音乐老师逐个抽人上台分享 -->
+            <div id="detain-panel" class="event-panel detain-panel hidden">
+              <div class="event-head">
+                <span class="event-icon">🎹</span>
+                <div>
+                  <div class="event-owner" id="detain-owner">音乐课 · 拖堂回合</div>
+                  <h2 class="event-title" id="detain-title">拖堂中……</h2>
+                </div>
+              </div>
+              <div class="detain-called">
+                <span class="detain-emoji" id="detain-emoji">🐻</span>
+                <div class="detain-who"><b id="detain-called-name">张哥</b><small id="detain-called-role">被点到的同学</small></div>
+                <span class="detain-badge" id="detain-badge">被抽中分享</span>
+              </div>
+              <p class="event-desc" id="detain-desc"></p>
+              <div class="choices" id="detain-choices"></div>
+            </div>
+
+            <div id="action-panel" class="action-panel hidden">
+              <div class="action-prompt" id="action-prompt">黄老师正在写板书——抓紧时间，干点什么？</div>
+              <div class="action-grid" id="action-grid"></div>
+              <div id="submenu" class="submenu hidden">
+                <div class="submenu-head"><b id="submenu-title">和谁讲话？</b><button class="btn tiny ghost" id="submenu-back">← 返回</button></div>
+                <div class="submenu-hint" id="submenu-hint"></div>
+                <div class="submenu-list" id="submenu-list"></div>
+              </div>
+            </div>
+
+            <div id="wait-panel" class="wait-panel hidden">
+              <div class="wait-text" id="wait-text">上课中……</div>
+            </div>
+
+            <div class="feed-wrap" hidden>
+              <div class="feed-head">📝 教室实录</div>
+              <ul id="feed" class="feed"></ul>
+            </div>
+          </section>
+        </main>
+
+        <footer class="game-foot">
+          <button class="btn tiny ghost" id="btn-game-compendium">👥 图鉴</button>
+          <button class="btn tiny ghost" id="btn-game-help">📖 说明</button>
+          <button class="btn tiny ghost" id="btn-restart">↺ 重开</button>
+          <span class="foot-tip" hidden>行动窗口倒计时结束会默认“走神”：专注 −3，无事发生。</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============ 结局页 ============ -->
+    <section id="screen-ending" class="screen">
+      <div class="ending-wrap">
+        <div class="ending-top">
+          <div class="badge" id="ending-badge">结局</div>
+          <h1 id="ending-title">周五，放学。</h1>
+          <p id="ending-sub" class="ending-sub"></p>
+          <div class="ending-grade-box">
+            <div class="ending-grade" id="ending-grade">A</div>
+            <div class="ending-total"><b id="ending-total">0</b><span>行动分</span></div>
+          </div>
+        </div>
+        <div class="ending-cols">
+          <div class="ending-card">
+            <h3>📊 一周账单</h3>
+            <ul id="ending-stats" class="ending-stats"></ul>
+          </div>
+          <div class="ending-card">
+            <h3>📖 解锁的角色故事与信物</h3>
+            <div id="ending-secrets" class="ending-secrets"></div>
+          </div>
+        </div>
+        <div class="ending-actions">
+          <button id="btn-again" class="btn primary big">再来一周 ↺</button>
+          <button id="btn-ending-home" class="btn ghost">回到开始页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 弹窗：下课结算 ============ -->
+    <div class="modal" id="modal-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div class="result-stamp" id="result-stamp">下课</div>
+        <h2 id="result-title">这节课下课了</h2>
+        <p class="result-quote" id="result-quote"></p>
+        <div class="result-lines" id="result-lines"></div>
+        <div class="result-next" id="result-next"></div>
+        <button id="btn-result-continue" class="btn primary big">继续 ▶</button>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：次日留堂 ============ -->
+    <div class="modal" id="modal-lecture" role="dialog" aria-modal="true" aria-labelledby="lecture-title">
+      <div class="modal-card lecture-card">
+        <div class="lecture-siren">📢 留 堂 通 知</div>
+        <h2 id="lecture-title">次日 · 中午吃饭前</h2>
+        <div class="lecture-teacher">👩‍🏫 <p id="lecture-text"></p></div>
+        <div class="lecture-effects">
+          <div>😮‍💨 <b>状态打折</b><span>今天的回状态效果减半（摸鱼回专注只有一半）</span></div>
+          <div>💰 <b>零花钱 −5</b><span>留堂耽误了去小卖部的时间……</span></div>
+          <div>📚 <b>学力 −3</b><span>站着听训，脑子一片空白。</span></div>
+        </div>
+        <button id="btn-lecture-continue" class="btn primary big">低头认错，回去上课</button>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：角色图鉴 ============ -->
+    <div class="modal" id="modal-compendium" role="dialog" aria-modal="true" aria-labelledby="comp-title">
+      <div class="modal-card wide-card">
+        <button class="modal-close" data-close="modal-compendium" aria-label="关闭">✕</button>
+        <h2 id="comp-title">👥 角色图鉴</h2>
+        <div id="comp-tabs" class="comp-tabs"></div>
+        <div id="comp-body" class="comp-body"></div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：玩法说明 ============ -->
+    <div class="modal" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card wide-card">
+        <button class="modal-close" data-close="modal-help" aria-label="关闭">✕</button>
+        <h2 id="help-title">📖 玩法说明</h2>
+        <div id="help-body" class="help-body"></div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：好感总览 ============ -->
+    <div class="modal" id="modal-affection" role="dialog" aria-modal="true" aria-labelledby="aff-title">
+      <div class="modal-card aff-card">
+        <button class="modal-close" data-close="modal-affection" aria-label="关闭">✕</button>
+        <h2 id="aff-title">❤️ 好感总览</h2>
+    <p class="aff-sub">五位同学的好感常驻在这里。好感越高，越容易在课堂上替你说话、给你塞道具，也会解锁专属故事与角色信物。</p>
+        <div id="aff-overview" class="aff-overview"></div>
+        <div class="aff-legend"><span>60</span> 解锁角色故事 <span>80</span> 解锁角色信物故事</div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：故事阅读 ============ -->
+    <div class="modal" id="modal-story" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <div class="modal-card story-card">
+        <button class="modal-close" data-close="modal-story" aria-label="关闭">✕</button>
+        <div class="story-eyebrow" id="story-eyebrow"></div>
+        <h2 id="story-title"></h2>
+        <div class="story-meta" id="story-meta"></div>
+        <div class="story-body" id="story-body"></div>
+        <div class="story-item" id="story-item" hidden></div>
+        <div class="story-actions">
+          <button id="story-back" class="btn ghost" type="button">← 返回角色图鉴</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：英语听写 ============ -->
+    <div class="modal" id="modal-dictation" role="dialog" aria-modal="true" aria-labelledby="dictation-title">
+      <div class="modal-card dictation-card">
+        <div class="dictation-badge">📝 英语听写 · 随堂小测</div>
+        <h2 id="dictation-title">黄老师的单词突袭</h2>
+        <p class="dictation-lead" id="dictation-lead"></p>
+        <div class="dictation-score" id="dictation-score"></div>
+        <div class="dictation-list" id="dictation-list"></div>
+        <div class="dictation-result" id="dictation-result" hidden></div>
+        <div class="dictation-actions">
+          <button id="btn-dictation-submit" class="btn primary big" type="button">交卷</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗：冯老师起立答题 ============ -->
+    <div class="modal" id="modal-stand" role="dialog" aria-modal="true" aria-labelledby="stand-title">
+      <div class="modal-card stand-card">
+        <div class="stand-badge" id="stand-badge">🧬 生物课 · 全班起立</div>
+        <h2 id="stand-title">全班起立！答对才能坐下</h2>
+        <p class="stand-lead" id="stand-lead"></p>
+        <div class="stand-question-box">
+          <div class="stand-round" id="stand-round">课堂提问</div>
+          <div class="stand-q" id="stand-question"></div>
+        </div>
+        <div class="stand-options" id="stand-options"></div>
+        <div class="stand-result" id="stand-result" hidden></div>
+        <div class="stand-actions">
+          <button id="btn-stand-continue" class="btn primary big" type="button" disabled>请选择一个答案</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 艾斯贼的《艾文昊全家之歌》真实录音，离线随游戏文件夹一起分发 -->
+  <audio id="family-song" src="aiwenhao-family-song.MP3" preload="auto"></audio>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
